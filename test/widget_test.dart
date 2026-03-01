@@ -23,4 +23,33 @@ void main() {
     expect(find.text('Jari-jari alas (r)'), findsOneWidget);
     expect(find.text('Tinggi (t)'), findsOneWidget);
   });
+
+  testWidgets('Cube volume calculation shows computed result', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const VolumeApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('cubeSideInput')), '4');
+    await tester.tap(find.byKey(const Key('cubeCalcButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Volume kubus = 64 cm³'), findsOneWidget);
+  });
+
+  testWidgets('Cube calculation shows error for invalid input', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const VolumeApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('cubeSideInput')), '0');
+    await tester.tap(find.byKey(const Key('cubeCalcButton')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Masukkan nilai sisi yang valid (lebih dari 0).'),
+      findsOneWidget,
+    );
+  });
 }
