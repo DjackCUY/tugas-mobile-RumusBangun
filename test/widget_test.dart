@@ -91,4 +91,43 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Cone volume calculation shows computed result', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const VolumeApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kerucut'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('coneRadiusInput')), '2');
+    await tester.enterText(find.byKey(const Key('coneHeightInput')), '3');
+    await tester.tap(find.byKey(const Key('coneCalcButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Volume kerucut = 12.566 cm³'), findsOneWidget);
+  });
+
+  testWidgets('Cone calculation shows error for invalid input', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const VolumeApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kerucut'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('coneRadiusInput')), '-1');
+    await tester.enterText(find.byKey(const Key('coneHeightInput')), '5');
+    await tester.tap(find.byKey(const Key('coneCalcButton')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Masukkan nilai jari-jari dan tinggi yang valid (lebih dari 0).',
+      ),
+      findsOneWidget,
+    );
+  });
 }
