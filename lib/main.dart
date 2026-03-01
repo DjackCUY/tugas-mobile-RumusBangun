@@ -74,7 +74,7 @@ class VolumeHomePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Tahap 3: Perhitungan Kubus dan Tabung',
+                      'Tahap 4: Perhitungan Kubus, Tabung, dan Kerucut',
                       style: TextStyle(fontSize: 14, color: Color(0xFFF8E9D2)),
                     ),
                     const SizedBox(height: 20),
@@ -106,24 +106,7 @@ class VolumeHomePage extends StatelessWidget {
                         children: [
                           _CubeCalculatorPanel(),
                           _CylinderCalculatorPanel(),
-                          _InfoPanel(
-                            title: 'Kerucut',
-                            formula: 'V = (1/3) x pi x r x r x t',
-                            fields: [
-                              _FieldMeta(
-                                label: 'Jari-jari alas (r)',
-                                hint: 'Contoh: 5',
-                                unit: 'cm',
-                              ),
-                              _FieldMeta(
-                                label: 'Tinggi (t)',
-                                hint: 'Contoh: 12',
-                                unit: 'cm',
-                              ),
-                            ],
-                            statusText:
-                                'Perhitungan kerucut akan ditambahkan pada tahap berikutnya.',
-                          ),
+                          _ConeCalculatorPanel(),
                         ],
                       ),
                     ),
@@ -498,18 +481,47 @@ class _CylinderCalculatorPanelState extends State<_CylinderCalculatorPanel> {
   }
 }
 
-class _InfoPanel extends StatelessWidget {
-  const _InfoPanel({
-    required this.title,
-    required this.formula,
-    required this.fields,
-    required this.statusText,
-  });
+class _ConeCalculatorPanel extends StatefulWidget {
+  const _ConeCalculatorPanel();
 
-  final String title;
-  final String formula;
-  final List<_FieldMeta> fields;
-  final String statusText;
+  @override
+  State<_ConeCalculatorPanel> createState() => _ConeCalculatorPanelState();
+}
+
+class _ConeCalculatorPanelState extends State<_ConeCalculatorPanel> {
+  final TextEditingController _radiusController = TextEditingController();
+  final TextEditingController _heightController = TextEditingController();
+  String _resultText = 'Hasil volume akan tampil di sini.';
+  bool _isError = false;
+
+  @override
+  void dispose() {
+    _radiusController.dispose();
+    _heightController.dispose();
+    super.dispose();
+  }
+
+  void _calculateConeVolume() {
+    final rawRadius = _radiusController.text.trim().replaceAll(',', '.');
+    final rawHeight = _heightController.text.trim().replaceAll(',', '.');
+    final radius = double.tryParse(rawRadius);
+    final height = double.tryParse(rawHeight);
+
+    if (radius == null || height == null || radius <= 0 || height <= 0) {
+      setState(() {
+        _resultText =
+            'Masukkan nilai jari-jari dan tinggi yang valid (lebih dari 0).';
+        _isError = true;
+      });
+      return;
+    }
+
+    final volume = (1 / 3) * math.pi * radius * radius * height;
+    setState(() {
+      _resultText = 'Volume kerucut = ${_formatDisplayNumber(volume)} cm³';
+      _isError = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -534,37 +546,98 @@ class _InfoPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
+                const Text(
+                  'Kerucut',
+                  style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF0F4C5C),
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  formula,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: Color(0xFF5B6B73),
-                  ),
+                const Text(
+                  'V = (1/3) x pi x r x r x t',
+                  style: TextStyle(fontSize: 15, color: Color(0xFF5B6B73)),
                 ),
                 const SizedBox(height: 20),
-                for (final field in fields) ...[
-                  _InputTile(field: field),
-                  const SizedBox(height: 14),
-                ],
-                const SizedBox(height: 8),
+                const Text(
+                  'Jari-jari alas (r)',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF35515C),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  key: const Key('coneRadiusInput'),
+                  controller: _radiusController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Contoh: 5',
+                    suffixText: 'cm',
+                    filled: true,
+                    fillColor: Colors.white,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFD4DEE2)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF0F4C5C),
+                        width: 1.4,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Tinggi (t)',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF35515C),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  key: const Key('coneHeightInput'),
+                  controller: _heightController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Contoh: 12',
+                    suffixText: 'cm',
+                    filled: true,
+                    fillColor: Colors.white,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFD4DEE2)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF0F4C5C),
+                        width: 1.4,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: null,
-                    icon: const Icon(Icons.hourglass_bottom),
-                    label: const Text('Segera Hadir'),
+                    key: const Key('coneCalcButton'),
+                    onPressed: _calculateConeVolume,
+                    icon: const Icon(Icons.calculate_outlined),
+                    label: const Text('Hitung Volume'),
                     style: FilledButton.styleFrom(
-                      disabledBackgroundColor: const Color(0xFF9EB8BF),
-                      disabledForegroundColor: const Color(0xFF35515C),
+                      backgroundColor: const Color(0xFF0F4C5C),
+                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -580,76 +653,31 @@ class _InfoPanel extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0x15FFFFFF),
+              color: _isError
+                  ? const Color(0x3FFF5A5A)
+                  : const Color(0x15FFFFFF),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0x47FFFFFF)),
+              border: Border.all(
+                color: _isError
+                    ? const Color(0xFFFFA8A8)
+                    : const Color(0x47FFFFFF),
+              ),
             ),
             child: Text(
-              statusText,
+              key: const Key('coneResultText'),
+              _resultText,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 15),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],
       ),
     );
   }
-}
-
-class _InputTile extends StatelessWidget {
-  const _InputTile({required this.field});
-
-  final _FieldMeta field;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          field.label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF35515C),
-          ),
-        ),
-        const SizedBox(height: 6),
-        TextField(
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            hintText: field.hint,
-            suffixText: field.unit,
-            filled: true,
-            fillColor: Colors.white,
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFD4DEE2)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Color(0xFF0F4C5C),
-                width: 1.4,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FieldMeta {
-  const _FieldMeta({
-    required this.label,
-    required this.hint,
-    required this.unit,
-  });
-
-  final String label;
-  final String hint;
-  final String unit;
 }
 
 class _BackgroundShape extends StatelessWidget {
