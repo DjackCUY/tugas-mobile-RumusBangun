@@ -1,121 +1,352 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const VolumeApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class VolumeApp extends StatelessWidget {
+  const VolumeApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
+      title: 'Volume Bangun Ruang',
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFE36414)),
+        fontFamily: 'serif',
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const VolumeHomePage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+class VolumeHomePage extends StatelessWidget {
+  const VolumeHomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0F4C5C), Color(0xFFE36414)],
             ),
-          ],
+          ),
+          child: Stack(
+            children: [
+              const _BackgroundShape(
+                top: -60,
+                right: -30,
+                size: 180,
+                color: Color(0x22FFFFFF),
+              ),
+              const _BackgroundShape(
+                bottom: -90,
+                left: -40,
+                size: 220,
+                color: Color(0x16FFFFFF),
+              ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Volume Bangun Ruang',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Tahap 1: Desain antarmuka',
+                      style: TextStyle(fontSize: 14, color: Color(0xFFF8E9D2)),
+                    ),
+                    const SizedBox(height: 20),
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 20),
+                      decoration: BoxDecoration(
+                        color: const Color(0x2DFFFFFF),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const TabBar(
+                        dividerColor: Colors.transparent,
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        indicator: BoxDecoration(
+                          color: Color(0xFFF6F1E9),
+                          borderRadius: BorderRadius.all(Radius.circular(14)),
+                        ),
+                        labelColor: Color(0xFF0F4C5C),
+                        unselectedLabelColor: Colors.white,
+                        tabs: [
+                          Tab(text: 'Kubus'),
+                          Tab(text: 'Tabung'),
+                          Tab(text: 'Kerucut'),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const Expanded(
+                      child: TabBarView(
+                        children: [
+                          _ShapePanel(
+                            title: 'Kubus',
+                            formula: 'V = s x s x s',
+                            fields: [
+                              _FieldMeta(
+                                label: 'Panjang sisi (s)',
+                                hint: 'Contoh: 10',
+                                unit: 'cm',
+                              ),
+                            ],
+                          ),
+                          _ShapePanel(
+                            title: 'Tabung',
+                            formula: 'V = pi x r x r x t',
+                            fields: [
+                              _FieldMeta(
+                                label: 'Jari-jari alas (r)',
+                                hint: 'Contoh: 7',
+                                unit: 'cm',
+                              ),
+                              _FieldMeta(
+                                label: 'Tinggi (t)',
+                                hint: 'Contoh: 20',
+                                unit: 'cm',
+                              ),
+                            ],
+                          ),
+                          _ShapePanel(
+                            title: 'Kerucut',
+                            formula: 'V = (1/3) x pi x r x r x t',
+                            fields: [
+                              _FieldMeta(
+                                label: 'Jari-jari alas (r)',
+                                hint: 'Contoh: 5',
+                                unit: 'cm',
+                              ),
+                              _FieldMeta(
+                                label: 'Tinggi (t)',
+                                hint: 'Contoh: 12',
+                                unit: 'cm',
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+}
+
+class _ShapePanel extends StatelessWidget {
+  const _ShapePanel({
+    required this.title,
+    required this.formula,
+    required this.fields,
+  });
+
+  final String title;
+  final String formula;
+  final List<_FieldMeta> fields;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF6F1E9),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x26000000),
+                  blurRadius: 18,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F4C5C),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  formula,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Color(0xFF5B6B73),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                for (final field in fields) ...[
+                  _InputTile(field: field),
+                  const SizedBox(height: 14),
+                ],
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Tahap desain selesai, logika hitung akan ditambahkan berikutnya.',
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.calculate_outlined),
+                    label: const Text('Hitung Volume'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF0F4C5C),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0x15FFFFFF),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0x47FFFFFF)),
+            ),
+            child: const Text(
+              'Hasil volume akan tampil di sini.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, fontSize: 15),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InputTile extends StatelessWidget {
+  const _InputTile({required this.field});
+
+  final _FieldMeta field;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          field.label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF35515C),
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            hintText: field.hint,
+            suffixText: field.unit,
+            filled: true,
+            fillColor: Colors.white,
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFD4DEE2)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: Color(0xFF0F4C5C),
+                width: 1.4,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FieldMeta {
+  const _FieldMeta({
+    required this.label,
+    required this.hint,
+    required this.unit,
+  });
+
+  final String label;
+  final String hint;
+  final String unit;
+}
+
+class _BackgroundShape extends StatelessWidget {
+  const _BackgroundShape({
+    required this.size,
+    required this.color,
+    this.top,
+    this.right,
+    this.bottom,
+    this.left,
+  });
+
+  final double size;
+  final Color color;
+  final double? top;
+  final double? right;
+  final double? bottom;
+  final double? left;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: top,
+      right: right,
+      bottom: bottom,
+      left: left,
+      child: IgnorePointer(
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(size / 2),
+          ),
+        ),
       ),
     );
   }
