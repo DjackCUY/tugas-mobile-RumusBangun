@@ -67,7 +67,7 @@ class VolumeHomePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Tahap 1: Desain antarmuka',
+                      'Tahap 2: Perhitungan Kubus',
                       style: TextStyle(fontSize: 14, color: Color(0xFFF8E9D2)),
                     ),
                     const SizedBox(height: 20),
@@ -97,18 +97,8 @@ class VolumeHomePage extends StatelessWidget {
                     const Expanded(
                       child: TabBarView(
                         children: [
-                          _ShapePanel(
-                            title: 'Kubus',
-                            formula: 'V = s x s x s',
-                            fields: [
-                              _FieldMeta(
-                                label: 'Panjang sisi (s)',
-                                hint: 'Contoh: 10',
-                                unit: 'cm',
-                              ),
-                            ],
-                          ),
-                          _ShapePanel(
+                          _CubeCalculatorPanel(),
+                          _InfoPanel(
                             title: 'Tabung',
                             formula: 'V = pi x r x r x t',
                             fields: [
@@ -123,8 +113,10 @@ class VolumeHomePage extends StatelessWidget {
                                 unit: 'cm',
                               ),
                             ],
+                            statusText:
+                                'Perhitungan tabung akan ditambahkan pada tahap berikutnya.',
                           ),
-                          _ShapePanel(
+                          _InfoPanel(
                             title: 'Kerucut',
                             formula: 'V = (1/3) x pi x r x r x t',
                             fields: [
@@ -139,6 +131,8 @@ class VolumeHomePage extends StatelessWidget {
                                 unit: 'cm',
                               ),
                             ],
+                            statusText:
+                                'Perhitungan kerucut akan ditambahkan pada tahap berikutnya.',
                           ),
                         ],
                       ),
@@ -154,16 +148,183 @@ class VolumeHomePage extends StatelessWidget {
   }
 }
 
-class _ShapePanel extends StatelessWidget {
-  const _ShapePanel({
+class _CubeCalculatorPanel extends StatefulWidget {
+  const _CubeCalculatorPanel();
+
+  @override
+  State<_CubeCalculatorPanel> createState() => _CubeCalculatorPanelState();
+}
+
+class _CubeCalculatorPanelState extends State<_CubeCalculatorPanel> {
+  final TextEditingController _sideController = TextEditingController();
+  String _resultText = 'Hasil volume akan tampil di sini.';
+  bool _isError = false;
+
+  @override
+  void dispose() {
+    _sideController.dispose();
+    super.dispose();
+  }
+
+  void _calculateCubeVolume() {
+    final rawInput = _sideController.text.trim().replaceAll(',', '.');
+    final side = double.tryParse(rawInput);
+
+    if (side == null || side <= 0) {
+      setState(() {
+        _resultText = 'Masukkan nilai sisi yang valid (lebih dari 0).';
+        _isError = true;
+      });
+      return;
+    }
+
+    final volume = side * side * side;
+    setState(() {
+      _resultText = 'Volume kubus = ${_formatNumber(volume)} cm³';
+      _isError = false;
+    });
+  }
+
+  String _formatNumber(double number) {
+    final fixed = number.toStringAsFixed(3);
+    return fixed.replaceFirst(RegExp(r'\.?0+$'), '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF6F1E9),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x26000000),
+                  blurRadius: 18,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Kubus',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F4C5C),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'V = s x s x s',
+                  style: TextStyle(fontSize: 15, color: Color(0xFF5B6B73)),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Panjang sisi (s)',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF35515C),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  key: const Key('cubeSideInput'),
+                  controller: _sideController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Contoh: 10',
+                    suffixText: 'cm',
+                    filled: true,
+                    fillColor: Colors.white,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFD4DEE2)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF0F4C5C),
+                        width: 1.4,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    key: const Key('cubeCalcButton'),
+                    onPressed: _calculateCubeVolume,
+                    icon: const Icon(Icons.calculate_outlined),
+                    label: const Text('Hitung Volume'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF0F4C5C),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: _isError
+                  ? const Color(0x3FFF5A5A)
+                  : const Color(0x15FFFFFF),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: _isError
+                    ? const Color(0xFFFFA8A8)
+                    : const Color(0x47FFFFFF),
+              ),
+            ),
+            child: Text(
+              key: const Key('cubeResultText'),
+              _resultText,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoPanel extends StatelessWidget {
+  const _InfoPanel({
     required this.title,
     required this.formula,
     required this.fields,
+    required this.statusText,
   });
 
   final String title;
   final String formula;
   final List<_FieldMeta> fields;
+  final String statusText;
 
   @override
   Widget build(BuildContext context) {
@@ -213,20 +374,12 @@ class _ShapePanel extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Tahap desain selesai, logika hitung akan ditambahkan berikutnya.',
-                          ),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.calculate_outlined),
-                    label: const Text('Hitung Volume'),
+                    onPressed: null,
+                    icon: const Icon(Icons.hourglass_bottom),
+                    label: const Text('Segera Hadir'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F4C5C),
-                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: const Color(0xFF9EB8BF),
+                      disabledForegroundColor: const Color(0xFF35515C),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -246,10 +399,10 @@ class _ShapePanel extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: const Color(0x47FFFFFF)),
             ),
-            child: const Text(
-              'Hasil volume akan tampil di sini.',
+            child: Text(
+              statusText,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white, fontSize: 15),
+              style: const TextStyle(color: Colors.white, fontSize: 15),
             ),
           ),
         ],
@@ -278,7 +431,7 @@ class _InputTile extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         TextField(
-          keyboardType: TextInputType.number,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             hintText: field.hint,
             suffixText: field.unit,
