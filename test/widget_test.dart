@@ -52,4 +52,43 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Cylinder volume calculation shows computed result', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const VolumeApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tabung'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('cylinderRadiusInput')), '2');
+    await tester.enterText(find.byKey(const Key('cylinderHeightInput')), '3');
+    await tester.tap(find.byKey(const Key('cylinderCalcButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Volume tabung = 37.699 cm³'), findsOneWidget);
+  });
+
+  testWidgets('Cylinder calculation shows error for invalid input', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const VolumeApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tabung'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('cylinderRadiusInput')), '4');
+    await tester.enterText(find.byKey(const Key('cylinderHeightInput')), '0');
+    await tester.tap(find.byKey(const Key('cylinderCalcButton')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Masukkan nilai jari-jari dan tinggi yang valid (lebih dari 0).',
+      ),
+      findsOneWidget,
+    );
+  });
 }
